@@ -75,8 +75,8 @@ void loop()
   //Serial.println(); // uncomment this line if you are using raw values
   Serial.println(position); // comment this line out if you are using raw values
 
-  calc_motor2 = 0.1 * position
-  calc_motor1 = (-0.1 * position) + 500
+  calc_motor2 = 0.102 * position
+  calc_motor1 = (-0.102 * position) + 510
   
   motor1.setSpeed(calc_motor1);
   motor2.setSpeed(calc_motor2);

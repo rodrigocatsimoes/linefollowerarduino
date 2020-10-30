@@ -81,12 +81,12 @@ void loop()
   motor1.setSpeed(calc_motor1);
   motor2.setSpeed(calc_motor2);
   
-  if(calc_motor1 > 250){
-    motor1.setSpeed(250);
+  if(calc_motor1 > 255){
+    motor1.setSpeed(255);
   }
   
-  else if(calc_motor2 > 250){
-    motor2.setSpeed(250);
+  else if(calc_motor2 > 255){
+    motor2.setSpeed(255);
   }
   
   motor1.run(FORWARD);

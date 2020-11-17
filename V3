@@ -1,0 +1,136 @@
+#include <QTRSensors.h>
+#include <AFMotor.h>
+
+#define NUM_SENSORS   6     // number of sensors used
+#define TIMEOUT       2500  // waits for 2500 microseconds for sensor outputs to go low
+#define EMITTER_PIN   2     // emitter is controlled by digital pin 2
+
+int calc_motor1;
+int calc_motor2;
+
+
+AF_DCMotor motor1(1);
+AF_DCMotor motor2(2);
+
+
+
+QTRSensorsRC qtrrc((unsigned char[]) {A0,A1, A2, A3, A4, A5},
+  NUM_SENSORS, TIMEOUT, EMITTER_PIN); 
+unsigned int sensorValues[NUM_SENSORS];
+
+
+void setup()
+{
+  delay(500);
+  pinMode(13, OUTPUT);
+  digitalWrite(13, HIGH);    // turn on Arduino's LED to indicate we are in calibration mode
+  for (int i = 0; i < 400; i++)  // make the calibration take about 10 seconds
+  {
+    qtrrc.calibrate();       // reads all sensors 10 times at 2500 us per read (i.e. ~25 ms per call)
+  }
+  digitalWrite(13, LOW);     // turn off Arduino's LED to indicate we are through with calibration
+
+  // print the calibration minimum values measured when emitters were on
+  Serial.begin(9600);
+  for (int i = 0; i < NUM_SENSORS; i++)
+  {
+    //Serial.print(qtrrc.calibratedMinimumOn[i]);
+    //Serial.print(' ');
+  }
+  //Serial.println();
+  
+  // print the calibration maximum values measured when emitters were on
+  for (int i = 0; i < NUM_SENSORS; i++)
+  {
+    //Serial.print(qtrrc.calibratedMaximumOn[i]);
+    //Serial.print(' ');
+  }
+  //Serial.println();
+  //Serial.println();
+  delay(1000);
+
+
+  motor1.setSpeed(200);
+  motor2.setSpeed(200);
+  
+ 
+  motor1.run(RELEASE);
+  motor2.run(RELEASE);
+}
+
+  
+
+
+void loop()
+{
+  // read calibrated sensor values and obtain a measure of the line position from 0 to 5000
+  // To get raw sensor values, call:
+  //  qtrrc.read(sensorValues); instead of unsigned int position = qtrrc.readLine(sensorValues);
+  unsigned int position = qtrrc.readLine(sensorValues);
+
+  // print the sensor values as numbers from 0 to 1000, where 0 means maximum reflectance and
+  // 1000 means minimum reflectance, followed by the line position
+  for (unsigned char i = 0; i < NUM_SENSORS; i++)
+  {
+    //Serial.print(sensorValues[i]);
+    //Serial.print('\t');
+  }
+  //Serial.println(); // uncomment this line if you are using raw values
+  //Serial.println(position); // comment this line out if you are using raw values
+
+  calc_motor2 = 0.06 * position;
+  calc_motor1 = (-0.06 * position) + 300;
+
+  
+
+  
+  
+  if(calc_motor1 > 220){
+    calc_motor1 = 220;
+  }
+  
+  else if(calc_motor2 > 220){
+    calc_motor2 = 220;
+  }
+
+  
+  else if(calc_motor1 < 150){
+    calc_motor1 = 150;
+  }
+  
+  else if(calc_motor2 < 150){ 
+    calc_motor2 = 150;
+  }
+// 210 ; 130
+ 
+  //Serial.print(calc_motor1);
+  //Serial.print("/");
+  //Serial.println(calc_motor2);
+
+  
+
+  else if(position >= 2000 && position <= 3000) {
+    Serial.println("Frente");
+    calc_motor1 = 255;
+    calc_motor2 = 255;
+    }
+
+
+  motor1.setSpeed(calc_motor1);
+  motor2.setSpeed(calc_motor2);
+
+  
+  motor1.run(FORWARD);
+  motor2.run(FORWARD);
+  
+  
+  
+  
+  
+
+
+
+  
+  
+
+}
